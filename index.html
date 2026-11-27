@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>测测你的帝王命</title><style>
+*{box-sizing:border-box}body{margin:0;background:#251b18;color:#493326;font-family:'PingFang SC','Microsoft YaHei',serif;line-height:1.7}main{max-width:520px;margin:auto;min-height:100dvh;padding:18px;background:radial-gradient(ellipse at 50% 0,#fdf4dc,#eee0bd 85%);position:relative}main:before{content:'';position:absolute;inset:8px;border:1px solid #aa864e;pointer-events:none}section{padding:20px 12px;position:relative}h1,h2,h3,p{margin:0 0 14px}h1{font-family:serif;font-size:clamp(32px,8vw,46px);letter-spacing:3px;line-height:1.35;color:#852c25}h2{font-size:24px;color:#842d24}h3{font-size:18px;color:#842d24;border-bottom:1px solid #bda779;padding-bottom:7px}.center{text-align:center}.eyebrow{letter-spacing:5px;color:#94723d;font-size:12px}.seal{display:inline-grid;place-items:center;color:#a2362a;border:3px double #a2362a;width:74px;height:74px;font-size:23px;font-weight:bold;line-height:1.1;transform:rotate(-6deg);margin:12px}.hero{margin:28px auto 20px;width:190px;height:190px;border:1px solid #b39862;border-radius:50%;background:radial-gradient(#f8e8c3,#d8bc82);display:grid;place-items:center;box-shadow:0 0 0 7px #f2e3c4,0 0 0 8px #a58a56}.hero svg{width:155px;height:155px}button,input{font:inherit;width:100%;border-radius:5px;padding:13px;margin:7px 0}button{cursor:pointer;border:1px solid #946b3c;background:#8b3028;color:#fff5df;font-weight:600}button.secondary{background:transparent;color:#713a29}input{background:#fff9e9;border:1px solid #bda779;text-align:center;letter-spacing:5px}button.option{text-align:left;background:#faf1dc;color:#4d382a;display:flex;gap:12px;align-items:center;font-weight:400}button.option:hover,button.option.selected{border-color:#8b3028;background:#f0d9b5}button.option b{color:#8b3028}small,.muted{color:#806b50;font-size:12px}.progress{height:5px;background:#d8c8a4;margin:12px 0 25px}.progress i{display:block;height:100%;background:#9b392d}.panel{border:1px solid #c6ad79;padding:15px;margin:15px 0;background:#fff8e7a0}.bar{height:7px;background:#e0cfaa;margin:5px 0 13px}.bar i{display:block;background:#a34032;height:100%}.line{display:flex;justify-content:space-between;gap:8px}.badge{display:inline-block;border:1px solid #aa864e;padding:3px 10px;color:#8a612a;font-size:12px}.legend{display:flex;justify-content:center;gap:16px;font-size:12px;flex-wrap:wrap}.legend b{font-weight:normal}.legend b:before{content:'●';color:#a43c2d;margin-right:5px}.legend b+ b:before{color:#b39448}.error{color:#9b2727}.actions{padding:0 12px 15px}.actions button{margin:5px 0}details{font-size:12px;color:#806b50}a{color:inherit}svg text{font-family:inherit}#report{padding:10px 12px}.rule{height:1px;background:linear-gradient(90deg,transparent,#a88b51,transparent);margin:20px 0}button:focus-visible,input:focus-visible{outline:3px solid #b38b4e;outline-offset:2px}
+</style><main id="app"></main><script>
+const dims=['权力欲望','事业野心','执行能力','变革意识','人际策略','情感浓度','享乐审美','自由意志'];
+// 每行：朝代|帝号|姓名|八维原型（0–9）|人格称号|历史锚点
+const raw=`秦|秦始皇|嬴政|99994931|秩序开创者|统一六国，推行郡县制及书同文等制度。
+秦|秦二世|胡亥|72522373|依赖决策者|在位期间赵高掌权，秦末起义迅速扩大。
+西汉|汉高祖|刘邦|88739767|借势破局者|建立汉朝，善用萧何、张良、韩信等人才。
+西汉|汉惠帝|刘盈|23336945|温和协调者|在位期间吕后影响朝政，延续汉初休养生息政策。
+西汉|汉文帝|刘恒|45837823|节制守成者|减轻刑罚与赋役，文景之治由此展开。
+西汉|汉景帝|刘启|66848634|稳健掌舵者|平定七国之乱，延续休养生息政策。
+西汉|汉武帝|刘彻|99977673|宏图开拓者|对匈奴用兵，推动张骞出使西域与制度调整。
+西汉|汉昭帝|刘弗陵|34538843|协作守成者|在霍光辅政时期召开盐铁会议。
+西汉|汉宣帝|刘询|87856843|精细治理者|整饬吏治，重视地方官考核。
+西汉|汉元帝|刘奭|34336982|温情理想者|重视儒学，王昭君出塞发生于其在位时期。
+西汉|汉成帝|刘骜|42423797|生活体验者|在位期间外戚王氏势力扩张。
+东汉|光武帝|刘秀|78859736|隐忍重建者|建立东汉，统一割据势力后休养生息。
+东汉|汉明帝|刘庄|77847753|严谨治理者|加强边疆经营，在位时期班超开始出使西域。
+东汉|汉章帝|刘炟|45638954|宽厚协调者|举行白虎观会议，讨论经学问题。
+东汉|汉和帝|刘肇|76858644|逆势夺回者|联合宦官郑众解除窦氏权力。
+东汉|汉献帝|刘协|23546958|逆境自持者|东汉末年长期处于权臣控制下，后禅位曹丕。
+西晋|晋武帝|司马炎|78647575|整合资源者|建立西晋，灭吴完成统一。
+隋|隋文帝|杨坚|88987722|制度重建者|建立隋朝并统一南北，改革中央行政制度。
+隋|隋炀帝|杨广|99882789|宏愿冒险家|开凿大运河部分河段，多次征高句丽。
+唐|唐高祖|李渊|76739665|资源整合者|起兵于太原，建立唐朝。
+唐|唐太宗|李世民|98989945|战略决策者|重视纳谏，贞观时期推动政治治理与边疆经营。
+唐|唐高宗|李治|56658866|协同经营者|在位期间唐朝灭西突厥汗国与高句丽。
+武周|武则天|武曌|99989843|破格掌舵者|建立武周，扩大科举取士渠道。
+唐|唐中宗|李显|43527965|关系依托者|神龙政变后复位，唐朝恢复。
+唐|唐睿宗|李旦|23347857|退让协调者|两次即位，后传位李隆基。
+唐|唐玄宗|李隆基|88768998|盛世审美家|前期开元之治，后期发生安史之乱；喜好音乐。
+唐|唐肃宗|李亨|76847644|危机恢复者|在安史之乱中即位，唐军收复两京。
+唐|唐代宗|李豫|65748755|局势修复者|在位时期安史之乱结束。
+唐|唐德宗|李适|87765732|谨慎控制者|推行两税法，经历奉天之难。
+唐|唐宪宗|李纯|98976832|强势整合者|削弱部分藩镇割据势力，史称元和中兴。
+唐|唐文宗|李昂|56667963|理想秩序者|试图削弱宦官权力，经历甘露之变。
+唐|唐武宗|李炎|98876442|果断改革者|任用李德裕，在位时期发生会昌灭佛。
+唐|唐宣宗|李忱|67856752|低调实干者|在位时期整顿吏治，史称大中之治。
+北宋|宋太祖|赵匡胤|87858945|组织重构者|建立宋朝，调整军事与中央集权制度。
+北宋|宋太宗|赵光义|88766764|制度经营者|灭北汉，扩大科举取士规模。
+北宋|宋真宗|赵恒|55546777|安稳经营者|在位时期宋辽签订澶渊之盟。
+北宋|宋仁宗|赵祯|34539955|包容协调者|在位时期出现庆历新政，士大夫政治活跃。
+北宋|宋英宗|赵曙|46547745|原则协调者|在位时期发生濮议之争。
+北宋|宋神宗|赵顼|78998642|理想改革者|支持王安石变法。
+北宋|宋哲宗|赵煦|77885732|路线坚定者|亲政后恢复部分新法。
+北宋|宋徽宗|赵佶|42346999|浪漫艺术家|擅书画，创瘦金体；在位后期发生靖康之变前的危机。
+南宋|宋高宗|赵构|74637858|风险规避者|建立南宋，与金达成绍兴和议。
+南宋|宋孝宗|赵昚|77878843|复兴行动派|为岳飞平反，发起隆兴北伐。
+南宋|宋宁宗|赵扩|43536765|平衡经营者|在位时期发生开禧北伐。
+南宋|宋理宗|赵昀|44556875|文化守成者|推崇理学，理学地位进一步提升。
+元|元世祖|忽必烈|99889856|跨界开拓者|建立元朝，完成对南宋的征服。
+元|元成宗|铁穆耳|55547865|稳态维系者|延续元世祖时期的统治框架。
+元|元武宗|海山|87752686|豪迈行动者|在位时期调整中央官制与财政制度。
+元|元仁宗|爱育黎拔力八达|56778965|文化融合者|恢复科举并于1315年举行考试。
+元|元英宗|硕德八剌|77888642|锐意改革者|任用拜住推行改革，后死于南坡之变。
+元|元顺帝|妥懽帖睦尔|43554899|创意避世者|在位时期元末起义扩大，后北返；史载其喜好机械制作。
+明|明太祖|朱元璋|99984621|极致实干者|建立明朝，废除丞相制度。
+明|明惠帝|朱允炆|56797642|理想制度家|推行削藩，引发靖难之役。
+明|明成祖|朱棣|99978763|强势开拓者|迁都北京，派遣郑和下西洋。
+明|明仁宗|朱高炽|45638943|温和修复者|调整永乐时期部分政策，重视民生。
+明|明宣宗|朱瞻基|67768887|审美治理者|延续仁宣之治，擅长书画。
+明|明英宗|朱祁镇|53626876|关系信任者|经历土木之变，后通过夺门之变复位。
+明|明代宗|朱祁钰|67868742|临危掌舵者|土木之变后即位，任用于谦组织北京保卫战。
+明|明宪宗|朱见深|53537987|情感守护者|在位时期设西厂，与万贵妃关系受到史书记载。
+明|明孝宗|朱祐樘|56739942|责任守护者|在位时期整饬朝政，史称弘治中兴。
+明|明武宗|朱厚照|53634999|自由体验家|在位时期曾亲赴边镇，参与应州之役。
+明|明世宗|朱厚熜|87885777|独立掌控者|经历大礼议，后期长期在西苑修道。
+明|明穆宗|朱载坖|45648975|开放协调者|开放部分海上贸易，达成隆庆和议。
+明|明神宗|朱翊钧|74645775|自主边界者|前期张居正主持改革，后期长期少临朝。
+明|明熹宗|朱由校|32324998|专注造物者|史载喜好木工制作，在位时期魏忠贤势力扩张。
+明|明思宗|朱由检|88974522|责任执着者|在位时期面临财政、边防及农民起义等危机。
+清|顺治帝|福临|66747985|情感理想者|清军入关后首位在北京即位的清帝，崇尚佛教。
+清|康熙帝|玄烨|98979865|全局经营者|平定三藩，主持清朝边疆治理及文化工程。
+清|雍正帝|胤禛|89996832|务实改革者|推行摊丁入亩等财政改革，加强政务管理。
+清|乾隆帝|弘历|98867898|盛世鉴赏家|主持编纂《四库全书》，热衷诗文与收藏。
+清|嘉庆帝|颙琰|67766732|秩序修复者|亲政后处置和珅，面对白莲教起义。
+清|道光帝|旻宁|66745521|节制守成者|在位时期发生第一次鸦片战争，史载生活节俭。
+清|咸丰帝|奕詝|53636775|压力应对者|在位时期发生太平天国运动与第二次鸦片战争。
+清|光绪帝|载湉|67997943|理想变革者|支持戊戌变法，变法失败后被幽禁。`;
+const people=raw.split('\n').map((r,i)=>{let [dyn,title,name,v,tag,fact]=r.split('|');return {id:i,dyn,title,name,v:[...v].map(Number),tag,fact}});
+const Q=[
+['初登帝位，满朝文武问你志在何方。你最想？',[['开创新局，让后世记住我的名字',[8,9,8,9,5,3,3,5]],['让江山富足，百姓安稳，国库充盈',[5,7,9,5,7,6,3,3]],['广交天下英才，与知己共享盛世',[4,5,5,4,9,9,8,6]],['人生难得自在，何必被龙椅困住',[2,3,4,5,4,6,8,9]]]],
+['一桩棘手政务送到案前，人人都有不同意见。你会？',[['亲自拆解问题，制定方案，逐项落实',[8,8,9,7,4,3,3,4]],['先研究细节和规则，找出最优解',[6,6,9,8,5,4,6,6]],['召集能人，各抒己见，让最擅长的人负责',[4,7,7,5,9,7,4,6]],['先放一放，换个角度，说不定另有出路',[2,3,3,6,5,5,8,9]]]],
+['朝中出现一位才华远超你的臣子，你会如何相处？',[['重用他，但关键权力必须牢牢握在自己手中',[9,8,7,5,6,3,3,3]],['与他切磋，欣赏他的本领，甚至愿意让贤',[2,5,5,7,9,6,6,7]],['希望他成为可以交心的知己，绝不轻易辜负',[3,4,5,4,7,9,6,6]],['各有所长，各过各的，保持自在的距离',[3,3,4,4,3,4,7,9]]]],
+['祖传制度已经跟不上时代，改革却可能引发争议。你会？',[['立即改革，即使阻力再大也要推进',[9,9,9,9,4,3,2,5]],['先试点、算清代价，一步步务实改善',[5,7,9,7,7,4,3,4]],['协调各方利益，等时机成熟再推行',[5,6,6,5,9,7,4,4]],['不执着于旧制度，索性寻找全新的生活方式',[2,4,4,7,4,6,8,9]]]],
+['天下太平，终于有一天不用上朝。你会怎样度过？',[['翻阅奏折，规划下一件想做成的大事',[8,9,9,7,5,3,2,3]],['钻研器物、工艺、技术或收藏，沉浸在自己的世界',[3,5,7,7,3,4,9,8]],['与爱人或朋友设宴畅谈，把美好时光留给彼此',[3,3,4,3,9,9,8,6]],['不带随从，独自出宫，去哪儿全凭心情',[1,2,3,4,3,5,8,9]]]]];
+// 第五选项不在界面标记为彩蛋。
+const odd=[
+['先让满朝文武排成两列，朕要为最重要的人办一场登基音乐节',[3,4,4,5,9,7,9,7]],
+['政务先等等，朕想知道这辆御驾到底是几匹马力',[3,5,7,8,3,4,8,7]],
+['当场把龙椅让给他，自己坐第一排给他鼓掌',[1,3,4,5,9,7,6,8]],
+['别开会了，朕先拿着锄头下地，把今天的活干完',[3,5,9,6,5,4,3,5]],
+['把玉玺留在桌上，翻墙出宫，谁也别想找到朕',[1,2,3,5,2,5,7,9]]];
+odd.forEach((o,i)=>Q[i][1].push(o));
+const eggs=[['艾瑞巴蒂','社交气氛组','众爱卿，今晚不议朝政，只管摇摆！','以欢乐连接众人，擅长让冷场变成热场。',[3,4,5,5,9,9,8,7]],['懂车帝','御用技术宅','江山可以不要，配置必须拉满。','对参数、结构与原理充满好奇，喜欢研究到极致。',[4,5,9,8,3,4,8,7]],['如入无人之帝','江湖自由人','天下皆有规矩，唯独管不到朕。','最珍惜自在，不愿被身份和规则限制。',[1,2,3,6,3,5,8,9]],['脚踏实帝','皇家实干家','不求千秋霸业，先把今日之事办妥。','不迷恋口号，善于把大事变成可执行的小事。',[5,7,9,6,6,4,3,4]],['五体投帝','退位谦让派','爱卿竟有如此才华，不如你来当皇帝。','欣赏他人的长处，愿意分享舞台和功劳。',[2,4,5,6,9,7,6,7]],['死心塌帝','大内纯爱战神','江山易主亦无妨，唯有一人不可换。','情感真挚，重视信任与陪伴。',[3,3,5,4,7,9,7,6]]];
+const dist=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);const vector=a=>dims.map((_,i)=>a.reduce((s,x,j)=>s+Q[j][1][x][1][i],0)/5);
+// 预计算所有组合；每个正史原型至少保留一个最接近的答题组合，避免不可达结果。
+const combos=Array.from({length:3125},(_,n)=>Array.from({length:5},(_,j)=>Math.floor(n/5**(4-j))%5));const vectors=combos.map(vector);const map=new Map();const used=new Set();
+// 任意戊选项必进彩蛋；全戊固定艾瑞巴蒂，其他按八维距离及所选戊的主题匹配。
+const oddThemes=[[0,5],[1],[4],[3],[2]];
+function eggFor(a,v){if(a.every(x=>x===4))return 0;const candidates=[...new Set(a.flatMap((x,i)=>x===4?oddThemes[i]:[]))];return candidates.sort((i,j)=>dist(v,eggs[i][4])-dist(v,eggs[j][4])||i-j)[0]}
+for(let i=0;i<combos.length;i++){if(combos[i].includes(4)){map.set(i,{egg:eggFor(combos[i],vectors[i])});used.add(i)}}
+for(const p of [...people].sort((a,b)=>Math.min(...vectors.map(v=>dist(v,b.v)))-Math.min(...vectors.map(v=>dist(v,a.v))))){let best=-1,score=Infinity;for(let i=0;i<combos.length;i++)if(!used.has(i)&&dist(vectors[i],p.v)<score){best=i;score=dist(vectors[i],p.v)}map.set(best,{person:p.id});used.add(best)}
+function match(a){let n=a.reduce((s,x)=>s*5+x,0),v=vector(a),rank=[...people].sort((p,q)=>dist(v,p.v)-dist(v,q.v)||p.id-q.id),m=map.get(n);if(m?.person!==undefined){let p=people[m.person];rank=[p,...rank.filter(x=>x.id!==p.id)]}return {v,rank,egg:m?.egg}}
+const app=document.getElementById('app');let answers=[],step=0,unlocked=false,result=null;
+const portrait=`<svg viewBox="0 0 160 160" aria-label="象征性帝王纹章"><circle cx="80" cy="80" r="71" fill="#e8d2a1" stroke="#947344"/><path d="M28 145 Q32 104 60 99 L100 99 Q128 104 132 145Z" fill="#8e3229" stroke="#5d2e22" stroke-width="2"/><path d="M65 99 L80 120 L95 99 M52 143 L80 120 L108 143" fill="none" stroke="#d5b76c" stroke-width="3"/><ellipse cx="80" cy="74" rx="26" ry="34" fill="#eac29a" stroke="#80563a"/><path d="M56 68 Q58 33 80 34 Q103 33 105 68 L101 48 L59 48Z" fill="#30241e"/><path d="M65 75h8m14 0h8M80 77v10m-9 7q9 5 18 0" stroke="#5c392a" fill="none" stroke-width="2"/><path d="M45 44 L115 44 L110 27 L50 27Z" fill="#382923" stroke="#b58d47" stroke-width="2"/><path d="M27 30H133V35H27Z" fill="#8d3127" stroke="#a58346"/><g stroke="#ae8240">${Array.from({length:11},(_,i)=>`<path d="M${30+i*10} 35v${i%2?23:30}"/>`).join('')}</g><circle cx="80" cy="128" r="8" fill="#d6ad58"/><path d="M16 145h128" stroke="#a58346"/></svg>`;
+function home(){app.innerHTML=`<section class="center"><p class="eyebrow">钦 天 监 · 奉 旨 测 命</p><div class="hero">${portrait}</div><h1>测测你的<br>帝王命</h1><p>若你穿越千年，<br>会是哪一位皇帝？</p><div class="rule"></div><p class="muted">五道抉择 · 历代帝王 · 专属命书</p><form id="gate"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="请输入六位御赐验证码" aria-label="验证码" required><p id="err" class="error" role="alert"></p><button>奉旨入宫</button></form><small>本测试为历史主题趣味人格游戏，非心理诊断。</small></section>`;document.getElementById('gate').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('code').value.trim();let h=0;for(const c of s)h=(Math.imul(h,31)+c.charCodeAt(0))|0;if(s.length!==6||h!==1484716932){document.getElementById('err').textContent='御令有误，请核对验证码。';return}unlocked=true;quiz()}}
+function quiz(){let [q,opts]=Q[step];app.innerHTML=`<section><div class="line"><span class="eyebrow">御 前 抉 择</span><span class="muted">${step+1} / 5</span></div><div class="progress"><i style="width:${(step+1)*20}%"></i></div><div class="center"><span class="seal">第${'一二三四五'[step]}<br>道诏</span></div><h2>${q}</h2>${opts.map(([t],i)=>`<button class="option ${answers[step]===i?'selected':''}" onclick="choose(${i})"><b>${'甲乙丙丁戊'[i]}</b><span>${t}</span></button>`).join('')}<button class="secondary" onclick="back()">${step?'返回上一题':'返回首页'}</button></section>`;window.scrollTo(0,0)}
+function choose(i){answers[step]=i;if(step<4){step++;quiz()}else{result=match(answers);show()}}function back(){if(step){step--;quiz()}else home()}
+const point=(v,i,r=90)=>[180+r*v/9*Math.sin(i*Math.PI/4),145-r*v/9*Math.cos(i*Math.PI/4)];const poly=(v)=>v.map((x,i)=>point(x,i).join(',')).join(' ');
+function radar(v,w){return `<svg viewBox="0 0 360 294" width="100%" role="img" aria-label="八维人格对比">${[2.25,4.5,6.75,9].map(x=>`<polygon points="${poly(Array(8).fill(x))}" fill="none" stroke="#c4b18b"/>`).join('')}${dims.map((d,i)=>{let [x,y]=point(9,i),[a,b]=point(9,i,119);return `<line x1="180" y1="145" x2="${x}" y2="${y}" stroke="#c4b18b"/><text x="${a}" y="${b+4}" text-anchor="middle" font-size="11" fill="#594333">${d}</text>`}).join('')}<polygon points="${poly(w)}" fill="#aa4230" fill-opacity=".15" stroke="#aa4230" stroke-width="2"/><polygon points="${poly(v)}" fill="#b39448" fill-opacity=".2" stroke="#b39448" stroke-width="2"/></svg>`}
+const interpretations=['喜欢掌握决定权','有明确的成就追求','重视实际推进与完成','愿意尝试改变现状','善于协调人际与资源','重视情感连接与承诺','看重审美与生活体验','珍惜独立选择的空间'];const caution=['容易过度掌控','可能忽略休息与过程','容易给自己和别人过高要求','可能低估改变的成本','可能为了协调而牺牲自己的立场','可能把情感置于其他现实需要之前','可能为体验投入过多精力','可能不愿接受必要的约束'];
+function reportData(){const {v,rank,egg}=result,p=rank[0],e=egg===undefined?null:eggs[egg],title=e?e[0]:p.title,tag=e?e[1]:p.tag,w=e?e[4]:p.v;let order=dims.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);let weights=rank.slice(0,4).map(x=>1/(1+Math.sqrt(dist(v,x.v))));let sum=weights.reduce((a,b)=>a+b),pct=weights.map(x=>Math.floor(100*x/sum));pct[0]+=100-pct.reduce((a,b)=>a+b);let verdict=e?e[2]:`心有${['乾坤','宏图','章法','新局','知己','深情','风雅','天地'][order[0]]}，行有${['主见','志向','实功','新意','分寸','温度','雅趣','自在'][order[1]]}。`;let profile=e?e[3]:`你的选择显示，你${interpretations[order[0]]}，也${interpretations[order[1]]}。你的${p.tag}倾向，与${p.title}的游戏原型形成呼应。`;let gap=dims.map((_,i)=>i).sort((a,b)=>Math.abs(v[b]-w[b])-Math.abs(v[a]-w[a]))[0];let diff=Math.abs(v[gap]-w[gap])<.1?'你的回答与原型在八维设定上接近。':`你与原型在「${dims[gap]}」上差异最明显，你的这一倾向${v[gap]>w[gap]?'更突出':'相对较弱'}。`;return {title,tag,w,v,e,p,rank,pct,verdict,profile,diff,adv:`${interpretations[order[0]]}；${interpretations[order[1]]}。`,weak:`当这些倾向过强时，${caution[order[0]]}，也${caution[order[1]]}。`,fact:e?`虚构传记：钦天监另立帝号「${title}」，以${tag}闻名天下。此人为趣味彩蛋，并非历史人物。`:`${p.dyn} · ${p.name}。${p.fact}`}}
+function show(){let d=reportData();app.innerHTML=`<div id="report"><section class="center"><p class="eyebrow">奉 天 承 运 · 帝 王 命 书</p><span class="badge">${d.e?'天命之外':d.p.dyn+' · 天命所归'}</span><div class="hero">${portrait}</div><p class="muted">你的天命帝王是</p><h1>${d.title}</h1><h2>${d.tag}</h2><div class="seal">御赐<br>命格</div><p>${d.verdict}</p></section><div class="panel"><h3>御鉴 · 八维命格</h3>${radar(d.v,d.w)}<div class="legend"><b>${d.title}原型</b><b>你的人格</b></div><p>${d.diff}</p><small>八维为游戏倾向推断，并非心理学量表。</small></div><div class="panel"><h3>四位帝王 · 复合人格</h3>${d.rank.slice(0,4).map((p,i)=>`<div class="line"><span>${p.title} · ${p.tag}</span><b>${d.pct[i]}%</b></div><div class="bar"><i style="width:${d.pct[i]}%"></i></div>`).join('')}<small>比例为四个游戏原型的归一化权重，不是历史人物实测数据。</small></div>${[['朕是怎样的人',d.profile],['帝王天赋',d.adv],['帝王软肋',d.weak],[d.e?'天命外传':'史书有载',d.fact]].map(([h,t])=>`<div class="panel"><h3>${h}</h3><p>${t}</p></div>`).join('')}<p class="center muted">以史为镜 · 以趣为引<br>帝王图案为象征性纹章，非真实肖像。</p></div><div class="actions"><button onclick="save()">保存完整命书长图</button><button class="secondary" onclick="shareResult()">分享帝王命格</button><button class="secondary" onclick="restart()">再测一次</button><details><summary>历史资料与游戏说明</summary><p>收录大一统王朝及两宋、武周代表人物；史料不足的君主不纳入。历史事件参考历代君主名录及<a href="https://www.dpm.org.cn/court/lineages.html">故宫宫廷世系</a>；人格原型为娱乐性创作，不代表对历史人物心理的实证判断。</p></details></div>`;window.scrollTo(0,0)}
+function restart(){answers=[];step=0;quiz()}
+async function shareResult(){let d=reportData(),text=`我的帝王命格是：${d.title} · ${d.tag}\n${d.verdict}`;try{if(navigator.share){await navigator.share({title:'测测你的帝王命',text});return}if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('已复制命格文案');return}}catch(e){if(e.name==='AbortError')return}prompt('复制你的命格文案',text)}
+async function save(){let d=reportData(),c=document.createElement('canvas');c.width=900;c.height=4800;let g=c.getContext('2d');g.fillStyle='#f5e9cb';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#a78a50';g.lineWidth=3;let y=65;const font=(s)=>`${s}px "PingFang SC","Microsoft YaHei",sans-serif`;function line(t,s=30,color='#493326',center=false){g.font=font(s);g.fillStyle=color;let a='',ls=[];for(let ch of t){if(g.measureText(a+ch).width>790){ls.push(a);a=ch}else a+=ch}ls.push(a);for(let l of ls){g.textAlign=center?'center':'left';g.fillText(l,center?450:55,y);y+=s*1.55}y+=8}function heading(t){y+=12;line(t,32,'#8b3028');g.strokeStyle='#bda779';g.beginPath();g.moveTo(55,y);g.lineTo(845,y);g.stroke();y+=35}line('奉天承运 · 帝王命书',26,'#94723d',true);line(d.e?'天命之外':d.p.dyn+' · 天命所归',25,'#94723d',true);const im=new Image();await new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portrait.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});if(im.naturalWidth){g.drawImage(im,330,y,240,240);y+=260}line(d.title,58,'#8b3028',true);line(d.tag,34,'#8b3028',true);line(d.verdict,31,'#493326',true);heading('御鉴 · 八维命格');let cy=y+220,cx=450,r=170;function draw(v,stroke,fill){g.beginPath();v.forEach((x,i)=>{let a=i*Math.PI/4,px=cx+r*x/9*Math.sin(a),py=cy-r*x/9*Math.cos(a);i?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=stroke;g.stroke()}for(let x of [2.25,4.5,6.75,9])draw(Array(8).fill(x),'#c4b18b');dims.forEach((t,i)=>{let a=i*Math.PI/4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+r*Math.sin(a),cy-r*Math.cos(a));g.strokeStyle='#c4b18b';g.stroke();g.fillStyle='#594333';g.font=font(23);g.textAlign='center';g.fillText(t,cx+230*Math.sin(a),cy-205*Math.cos(a)+7)});draw(d.w,'#aa4230','#aa423022');draw(d.v,'#b39448','#b3944833');y=cy+260;line('朱红：帝王原型　金色：你的人格',23,'#806b50',true);line(d.diff,26);heading('四位帝王 · 复合人格');d.rank.slice(0,4).forEach((p,i)=>{line(`${p.title} · ${p.tag}  ${d.pct[i]}%`,26);g.fillStyle='#e0cfaa';g.fillRect(55,y-8,790,9);g.fillStyle='#a34032';g.fillRect(55,y-8,790*d.pct[i]/100,9);y+=14});for(let [h,t] of [['朕是怎样的人',d.profile],['帝王天赋',d.adv],['帝王软肋',d.weak],[d.e?'天命外传':'史书有载',d.fact]]){heading(h);line(t,26)}line('趣味人格推断 · 非专业心理测评',22,'#806b50',true);let out=document.createElement('canvas');out.width=900;out.height=y+30;let ctx=out.getContext('2d');ctx.fillStyle='#f5e9cb';ctx.fillRect(0,0,900,out.height);ctx.drawImage(c,0,0);ctx.strokeStyle='#a78a50';ctx.strokeRect(20,20,860,out.height-40);let a=document.createElement('a');a.download='帝王命书-'+d.title+'.png';a.href=out.toDataURL('image/png');a.click()}
+home();
+</script></html>
